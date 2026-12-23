@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ps" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071a16">
+<title>🌿 ASR AUTOMATIC GALLERY BOT</title>
+<style>
+:root{--bg:#061510;--card:#10251d;--line:#28513d;--green:#35d07f;--text:#effff5;--muted:#a9c6b5;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#163b29,var(--bg) 55%);color:var(--text);font-family:system-ui,Arial,sans-serif;min-height:100vh}
+header{padding:22px 16px;text-align:center;border-bottom:1px solid var(--line)}.logo{font-size:30px;color:#8af0ad;font-weight:900}h1{font-size:clamp(21px,5vw,32px);margin:8px 0}header p,.muted{color:var(--muted)}
+main{max-width:850px;margin:22px auto;padding:0 14px}.card{background:#10251deF;border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0005}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}button,.filebtn{border:0;border-radius:12px;padding:12px 16px;font-weight:750;cursor:pointer;background:var(--green);color:#062014}
+button.secondary{background:#244634;color:white}button.danger{background:#713333;color:white}button:disabled{opacity:.45;cursor:not-allowed}
+select{background:#183729;color:white;border:1px solid var(--line);border-radius:10px;padding:10px}
+input[type=file]{display:none}.filebtn{display:inline-block}
+#preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px;margin-top:14px}
+.thumb{position:relative}.thumb img{width:100%;height:105px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.thumb small{display:block;overflow-wrap:anywhere;color:var(--muted)}
+.notice{padding:12px;border-radius:12px;background:#183729;color:#eafff1;line-height:1.7}.warning{background:#3b3020;color:#ffe9b5}
+progress{width:100%;height:16px;accent-color:var(--green)}#status{min-height:25px;margin-top:12px;color:#b9f4cd}.bar{height:8px;background:#203c2d;border-radius:20px;overflow:hidden}.bar span{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
+footer{text-align:center;padding:26px;color:var(--muted);font-size:13px}
+</style></head>
+<body>
+<header>
+<div class="logo">🌿 عصرالجمال هلمندي</div>
+<h1>ASR AUTOMATIC GALLERY BOT</h1>
+<p>𝑨𝑺𝑹 𝑨𝑳𝑱𝑨𝑴𝑳 𝑯𝑬𝑳𝑴𝑨𝑵𝑫𝑰</p>
+<div class="row" style="justify-content:center"><label id="langLabel">ژبه</label><select id="lang"><option value="ps">پښتو</option><option value="fa">دری</option><option value="en">English</option></select></div>
+</header>
+<main>
+<section class="card">
+<h2 id="title">📸 خپل عکسونه پخپله انتخاب کړئ</h2>
+<div class="notice" id="privacy">دا پاڼه ستاسو ټول ګالري ته لاسرسی نه لري. یوازې هغه عکسونه ټاکل کېږي چې تاسو یې د فایل انتخابوونکي له لارې پخپله انتخاب کړئ. د لېږلو تر مخه به د ترلاسه کوونکي معلومات ښکاره وي.</div>
+<p class="muted" id="recipient">ترلاسه کوونکی: د بوټ د پروژې مالک (د Telegram مالک حساب).</p>
+<div class="row">
+<label class="filebtn" for="photos" id="choose">📁 عکسونه انتخاب کړئ</label>
+<input id="photos" type="file" accept="image/*" multiple>
+<button id="clear" class="secondary">انتخاب پاکول</button>
+</div>
+<div id="preview"></div>
+<p class="muted" id="count">تر اوسه عکسونه نه دي ټاکل شوي.</p>
+<label style="display:flex;gap:10px;align-items:flex-start;margin:16px 0;line-height:1.6">
+<input id="consent" type="checkbox" style="margin-top:6px">
+<span id="consentText">زه تاییدوم چې دا ټاکل شوي عکسونه د ټیلیګرام له لارې د پروژې مالک ته ولېږل شي.</span>
+</label>
+<div class="row">
+<button id="send">📤 عکسونه ولېږئ</button>
+<button id="stop" class="danger">🛑 شریکول بند کړئ</button>
+</div>
+<div id="status" role="status"></div>
+<div class="bar"><span id="bar"></span></div>
+</section>
+<section class="card">
+<h3 id="sTitle">📊 د شریکولو حالت</h3>
+<p id="serverStatus" class="muted">د سرور حالت کتل کېږي...</p>
+<p class="muted" id="limit">حد: په هر ځل کې تر ۱۰ عکسونو؛ هر عکس تر ۵ MB. عکسونه په سرور کې نه ساتل کېږي.</p>
+</section>
+<section class="card">
+<h3 id="ownerTitle">👤 د پروژې مالک</h3>
+<p>🌿 عصرالجمال هلمندي</p>
+<p>𝑨𝑺𝑹 𝑨𝑳𝑱𝑨𝑴𝑳 𝑯𝑬𝑳𝑴𝑨𝑵𝑫𝑰</p>
+</section>
+</main>
+<footer>© ASR AUTOMATIC GALLERY BOT · د محرمیت درناوی</footer>
+<script>
+const T={
+ps:{title:"📸 خپل عکسونه پخپله انتخاب کړئ",privacy:"دا پاڼه ستاسو ټول ګالري ته لاسرسی نه لري. یوازې هغه عکسونه ټاکل کېږي چې تاسو یې د فایل انتخابوونکي له لارې پخپله انتخاب کړئ. د لېږلو تر مخه به د ترلاسه کوونکي معلومات ښکاره وي.",recipient:"ترلاسه کوونکی: د بوټ د پروژې مالک (د Telegram مالک حساب).",choose:"📁 عکسونه انتخاب کړئ",clear:"انتخاب پاکول",none:"تر اوسه عکسونه نه دي ټاکل شوي.",consent:"زه تاییدوم چې دا ټاکل شوي عکسونه د ټیلیګرام له لارې د پروژې مالک ته ولېږل شي.",send:"📤 عکسونه ولېږئ",stop:"🛑 شریکول بند کړئ",sTitle:"📊 د شریکولو حالت",limit:"حد: په هر ځل کې تر ۱۰ عکسونو؛ هر عکس تر ۵ MB. عکسونه په سرور کې نه ساتل کېږي.",need:"لومړی عکسونه انتخاب کړئ.",agree:"د لېږلو لپاره د اجازې خانه نښه کړئ.",working:"لېږل روان دي...",done:"لېږل بشپړ شول.",stopped:"شریکول بند شول.",server:"سرور فعال دی.",bad:"ستونزه: ",tooMany:"تر ۱۰ ډېر عکسونه مه ټاکئ.",tooBig:"هر عکس باید تر ۵ MB کم وي.",invalid:"دا لینک ناسم یا زوړ دی. له بوټ څخه نوی /gallery لینک واخلئ."},
+fa:{title:"📸 عکس‌ها را خودتان انتخاب کنید",privacy:"این صفحه به تمام گالری شما دسترسی ندارد. فقط عکس‌هایی انتخاب می‌شوند که خودتان از انتخاب‌گر فایل برمی‌گزینید. پیش از ارسال، گیرنده مشخص است.",recipient:"گیرنده: مالک پروژه (حساب تلگرام مالک).",choose:"📁 انتخاب عکس‌ها",clear:"پاک‌کردن انتخاب",none:"هنوز عکسی انتخاب نشده است.",consent:"تأیید می‌کنم عکس‌های انتخاب‌شده از طریق تلگرام برای مالک پروژه فرستاده شوند.",send:"📤 ارسال عکس‌ها",stop:"🛑 توقف اشتراک‌گذاری",sTitle:"📊 وضعیت ارسال",limit:"حداکثر ۱۰ عکس در هر نوبت؛ هر عکس حداکثر ۵ مگابایت. عکس‌ها روی سرور ذخیره نمی‌شوند.",need:"ابتدا عکس انتخاب کنید.",agree:"برای ارسال، اجازه را تأیید کنید.",working:"در حال ارسال...",done:"ارسال کامل شد.",stopped:"اشتراک‌گذاری متوقف شد.",server:"سرور فعال است.",bad:"خطا: ",tooMany:"بیش از ۱۰ عکس انتخاب نکنید.",tooBig:"هر عکس باید کمتر از ۵ مگابایت باشد.",invalid:"این لینک نامعتبر یا منقضی شده است. از ربات یک لینک تازه با /gallery بگیرید."},
+en:{title:"📸 Select photos yourself",privacy:"This page cannot access your entire gallery. Only images you explicitly choose through the file picker are selected. The recipient is shown before sending.",recipient:"Recipient: the project owner (the owner's Telegram account).",choose:"📁 Choose photos",clear:"Clear selection",none:"No photos selected yet.",consent:"I confirm that these selected photos may be sent through Telegram to the project owner.",send:"📤 Send photos",stop:"🛑 Stop sharing",sTitle:"📊 Sharing status",limit:"Limit: up to 10 photos per batch; each photo up to 5 MB. Photos are not stored on the server.",need:"Choose photos first.",agree:"Please tick the consent box before sending.",working:"Sending...",done:"Sending completed.",stopped:"Sharing stopped.",server:"Server is online.",bad:"Error: ",tooMany:"Select no more than 10 photos.",tooBig:"Each photo must be under 5 MB.",invalid:"This link is invalid or expired. Get a fresh /gallery link from the bot."}
+};
+let lang="ps", files=[], stopped=false;
+const $=id=>document.getElementById(id);
+function msg(k){return T[lang][k]}
+function applyLang(){lang=$("lang").value;document.documentElement.lang=lang;document.documentElement.dir=lang==="en"?"ltr":"rtl";
+$("title").textContent=msg("title");$("privacy").textContent=msg("privacy");$("recipient").textContent=msg("recipient");$("choose").textContent=msg("choose");$("clear").textContent=msg("clear");$("count").textContent=files.length?files.length:msg("none");$("consentText").textContent=msg("consent");$("send").textContent=msg("send");$("stop").textContent=msg("stop");$("sTitle").textContent=msg("sTitle");$("limit").textContent=msg("limit")}
+$("lang").addEventListener("change",applyLang);
+function render(){const p=$("preview");p.innerHTML="";files.forEach((f,i)=>{const d=document.createElement("div");d.className="thumb";const im=document.createElement("img");im.src=URL.createObjectURL(f);const sm=document.createElement("small");sm.textContent=f.name;d.append(im,sm);p.append(d)});$("count").textContent=files.length?`${files.length} ${lang==="en"?"selected":lang==="fa"?"انتخاب‌شده":"عکس ټاکل شوي"}`:msg("none")}
+$("photos").addEventListener("change",e=>{files=Array.from(e.target.files||[]);stopped=false;render();$("status").textContent=""});
+$("clear").onclick=()=>{files=[];$("photos").value="";$("consent").checked=false;render()};
+async function api(path,body){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json().catch(()=>({error:"HTTP "+r.status}));if(!r.ok)throw Error(j.error||("HTTP "+r.status));return j}
+const params=new URLSearchParams(location.search), chat=params.get("chat"), exp=params.get("exp"), key=params.get("key");
+$("send").onclick=async()=>{if(stopped)return;$("status").textContent="";if(!chat||!key){$("status").textContent=msg("invalid");return}if(!files.length){$("status").textContent=msg("need");return}if(files.length>10){$("status").textContent=msg("tooMany");return}if(files.some(f=>!f.type.startsWith("image/"))){$("status").textContent="Only image files are accepted.";return}if(files.some(f=>f.size>5*1024*1024)){$("status").textContent=msg("tooBig");return}if(!$("consent").checked){$("status").textContent=msg("agree");return}
+$("send").disabled=true;$("status").textContent=msg("working");$("bar").style.width="0%";
+try{for(let i=0;i<files.length;i++){if(stopped)break;const f=files[i];const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f)});await api("/api/upload",{chat,exp,key,name:f.name,mime:f.type,data});$("bar").style.width=Math.round((i+1)/files.length*100)+"%"}if(!stopped)$("status").textContent=msg("done")}catch(e){$("status").textContent=msg("bad")+e.message}finally{$("send").disabled=false}};
+$("stop").onclick=async()=>{stopped=true;$("send").disabled=true;try{if(chat&&key)await api("/api/stop",{chat,exp,key});$("status").textContent=msg("stopped")}catch(e){$("status").textContent=msg("bad")+e.message}files=[];$("photos").value="";$("consent").checked=false;render();$("send").disabled=false};
+fetch("/api/status").then(r=>r.json()).then(x=>$("serverStatus").textContent=x.ok?msg("server"):"Server unavailable").catch(()=>$("serverStatus").textContent="Server unavailable");
+applyLang();
+</script></body></html>
